@@ -54,6 +54,18 @@ defmodule BlogNewWeb.Router do
       on_mount: [{BlogNewWeb.UserAuth, :require_authenticated}] do
       live "/users/settings", UserLive.Settings, :edit
       live "/users/settings/confirm-email/:token", UserLive.Settings, :confirm_email
+
+      # Article routes
+      live "/articles", ArticleLive.Index, :index
+      live "/articles/new", ArticleLive.New, :new
+      live "/articles/:id", ArticleLive.Show, :show
+      live "/articles/:id/edit", ArticleLive.Edit, :edit
+
+      # Comment routes
+      live "/comments", CommentLive.Index, :index
+      live "/comments/new", CommentLive.New, :new
+      live "/comments/:id", CommentLive.Show, :show
+      live "/comments/:id/edit", CommentLive.Edit, :edit
     end
 
     post "/users/update-password", UserSessionController, :update_password

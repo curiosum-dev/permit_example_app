@@ -1,0 +1,54 @@
+defmodule BlogNewWeb.CommentLive.Show do
+  use BlogNewWeb, :live_view
+
+  alias BlogNew.Blog
+
+  @impl true
+  def mount(_params, _session, socket) do
+    {:ok, socket}
+  end
+
+  @impl true
+  def handle_params(%{"id" => id}, _, socket) do
+    comment = Blog.get_comment!(id)
+
+    {:noreply,
+     socket
+     |> assign(:page_title, "Show Comment")
+     |> assign(:comment, comment)}
+  end
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <Layouts.app flash={@flash} current_scope={@current_scope}>
+      <.header>
+        Comment <%= @comment.id %>
+        <:subtitle>This is a comment record from your database.</:subtitle>
+        <:actions>
+          <.link navigate={~p"/comments/#{@comment}/edit"}>
+            <.button>Edit comment</.button>
+          </.link>
+        </:actions>
+      </.header>
+
+      <.list>
+        <:item title="Content"><%= @comment.content %></:item>
+        <:item title="Article">
+          <.link navigate={~p"/articles/#{@comment.article}"} class="text-blue-600 hover:text-blue-800">
+            <%= @comment.article.name %>
+          </.link>
+        </:item>
+        <:item title="Author"><%= @comment.user.email %></:item>
+      </.list>
+
+      <div class="mt-8">
+        <.link navigate={~p"/comments"} class="text-sm font-semibold">
+          ← Back to comments
+        </.link>
+      </div>
+    </Layouts.app>
+    """
+  end
+end
+
