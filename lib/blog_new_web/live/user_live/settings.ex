@@ -6,6 +6,9 @@ defmodule BlogNewWeb.UserLive.Settings do
   alias BlogNew.Accounts
 
   @impl true
+  def resource_module, do: BlogNew.Accounts.User
+
+  @impl true
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>

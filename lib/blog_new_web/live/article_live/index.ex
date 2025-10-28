@@ -4,6 +4,9 @@ defmodule BlogNewWeb.ArticleLive.Index do
   alias BlogNew.Blog
 
   @impl true
+  def resource_module, do: BlogNew.Blog.Article
+
+  @impl true
   def mount(_params, _session, socket) do
     {:ok, stream(socket, :articles, Blog.list_articles())}
   end

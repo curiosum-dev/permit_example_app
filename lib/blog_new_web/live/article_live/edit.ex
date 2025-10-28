@@ -4,6 +4,9 @@ defmodule BlogNewWeb.ArticleLive.Edit do
   alias BlogNew.Blog
 
   @impl true
+  def resource_module, do: BlogNew.Blog.Article
+
+  @impl true
   def mount(%{"id" => id}, _session, socket) do
     article = Blog.get_article!(id)
     changeset = Blog.change_article(article)

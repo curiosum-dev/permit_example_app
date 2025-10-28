@@ -4,6 +4,9 @@ defmodule BlogNewWeb.ArticleLive.Show do
   alias BlogNew.Blog
 
   @impl true
+  def resource_module, do: BlogNew.Blog.Article
+
+  @impl true
   def mount(_params, _session, socket) do
     {:ok, socket}
   end

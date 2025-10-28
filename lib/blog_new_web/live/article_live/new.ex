@@ -5,6 +5,9 @@ defmodule BlogNewWeb.ArticleLive.New do
   alias BlogNew.Blog.Article
 
   @impl true
+  def resource_module, do: BlogNew.Blog.Article
+
+  @impl true
   def mount(_params, _session, socket) do
     changeset = Blog.change_article(%Article{})
     {:ok, assign(socket, :form, to_form(changeset)), temporary_assigns: [form: nil]}

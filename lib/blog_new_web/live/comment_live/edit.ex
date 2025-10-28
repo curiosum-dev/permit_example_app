@@ -4,6 +4,9 @@ defmodule BlogNewWeb.CommentLive.Edit do
   alias BlogNew.Blog
 
   @impl true
+  def resource_module, do: BlogNew.Blog.Comment
+
+  @impl true
   def mount(%{"id" => id}, _session, socket) do
     comment = Blog.get_comment!(id)
     changeset = Blog.change_comment(comment)

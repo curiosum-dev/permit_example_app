@@ -52,6 +52,28 @@ defmodule BlogNewWeb do
     quote do
       use Phoenix.LiveView
 
+      # Shared Permit configuration
+      use Permit.Phoenix.LiveView,
+        authorization_module: BlogNew.Authorization
+
+      # Shared fetch_subject implementation
+      @impl true
+      def fetch_subject(_socket, session) do
+        # The session should contain the user_token from UserAuth
+        case session["user_token"] do
+          nil ->
+            nil
+
+          token ->
+            case BlogNew.Accounts.get_user_by_session_token(token) do
+              {user, _token_inserted_at} -> user
+              nil -> nil
+            end
+        end
+      end
+
+      defoverridable fetch_subject: 2
+
       unquote(html_helpers())
     end
   end
