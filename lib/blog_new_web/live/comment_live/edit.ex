@@ -1,22 +1,39 @@
 defmodule BlogNewWeb.CommentLive.Edit do
   use BlogNewWeb, :live_view
 
+  import Ecto.Query
+
   alias BlogNew.Blog
 
   @impl true
   def resource_module, do: BlogNew.Blog.Comment
 
+  # Customize the query to preload associations
   @impl true
-  def mount(%{"id" => id}, _session, socket) do
-    comment = Blog.get_comment!(id)
+  def base_query(resolution_context) do
+    super(resolution_context)
+    |> preload([:user, :article])
+  end
+
+  @impl true
+  def mount(_params, _session, socket) do
+    # Comment will be automatically loaded by Permit into @loaded_resource
+    # during handle_params
+    {:ok, socket}
+  end
+
+  @impl true
+  def handle_params(_params, _url, socket) do
+    # Comment is automatically loaded by Permit into @loaded_resource
+    comment = socket.assigns.loaded_resource
     changeset = Blog.change_comment(comment)
     articles = Blog.list_articles()
 
-    {:ok,
+    {:noreply,
      socket
      |> assign(:comment, comment)
      |> assign(:form, to_form(changeset))
-     |> assign(:articles, articles), temporary_assigns: [form: nil]}
+     |> assign(:articles, articles)}
   end
 
   @impl true

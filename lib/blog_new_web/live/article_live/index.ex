@@ -1,14 +1,27 @@
 defmodule BlogNewWeb.ArticleLive.Index do
   use BlogNewWeb, :live_view
 
+  import Ecto.Query
+
   alias BlogNew.Blog
 
   @impl true
   def resource_module, do: BlogNew.Blog.Article
 
+  # Enable automatic stream usage for index action
+  @impl true
+  def use_stream?(_socket), do: true
+
+  # Customize the query to preload associations
+  @impl true
+  def base_query(_resolution_context) do
+    from(a in BlogNew.Blog.Article, preload: [:user])
+  end
+
   @impl true
   def mount(_params, _session, socket) do
-    {:ok, stream(socket, :articles, Blog.list_articles())}
+    # Resources will be automatically loaded by Permit into @loaded_resources stream
+    {:ok, socket}
   end
 
   @impl true
@@ -26,7 +39,7 @@ defmodule BlogNewWeb.ArticleLive.Index do
     article = Blog.get_article!(id)
     {:ok, _} = Blog.delete_article(article)
 
-    {:noreply, stream_delete(socket, :articles, article)}
+    {:noreply, stream_delete(socket, :loaded_resources, article)}
   end
 
   @impl true
@@ -44,12 +57,12 @@ defmodule BlogNewWeb.ArticleLive.Index do
 
       <.table
         id="articles"
-        rows={@streams.articles}
+        rows={@streams.loaded_resources}
         row_click={fn {_id, article} -> JS.navigate(~p"/articles/#{article}") end}
       >
-        <:col :let={{_id, article}} label="Name"><%= article.name %></:col>
-        <:col :let={{_id, article}} label="Content"><%= String.slice(article.content, 0..100) %></:col>
-        <:col :let={{_id, article}} label="Author"><%= article.user.email %></:col>
+        <:col :let={{_id, article}} label="Name">{article.name}</:col>
+        <:col :let={{_id, article}} label="Content">{String.slice(article.content, 0..100)}</:col>
+        <:col :let={{_id, article}} label="Author">{article.user.email}</:col>
         <:action :let={{_id, article}}>
           <div class="sr-only">
             <.link navigate={~p"/articles/#{article}"}>Show</.link>
@@ -69,4 +82,3 @@ defmodule BlogNewWeb.ArticleLive.Index do
     """
   end
 end
-

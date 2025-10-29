@@ -1,16 +1,37 @@
 defmodule BlogNewWeb.ArticleLive.Edit do
   use BlogNewWeb, :live_view
 
+  import Ecto.Query
+
   alias BlogNew.Blog
 
   @impl true
   def resource_module, do: BlogNew.Blog.Article
 
+  # Customize the query to preload associations
   @impl true
-  def mount(%{"id" => id}, _session, socket) do
-    article = Blog.get_article!(id)
+  def base_query(resolution_context) do
+    super(resolution_context)
+    |> preload([:user])
+  end
+
+  @impl true
+  def mount(_params, _session, socket) do
+    # Article will be automatically loaded by Permit into @loaded_resource
+    # during handle_params
+    {:ok, socket}
+  end
+
+  @impl true
+  def handle_params(_params, _url, socket) do
+    # Article is automatically loaded by Permit into @loaded_resource
+    article = socket.assigns.loaded_resource
     changeset = Blog.change_article(article)
-    {:ok, assign(socket, article: article, form: to_form(changeset)), temporary_assigns: [form: nil]}
+
+    {:noreply,
+     socket
+     |> assign(:article, article)
+     |> assign(:form, to_form(changeset))}
   end
 
   @impl true
@@ -64,4 +85,3 @@ defmodule BlogNewWeb.ArticleLive.Edit do
     """
   end
 end
-

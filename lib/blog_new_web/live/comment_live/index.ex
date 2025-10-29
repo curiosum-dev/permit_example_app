@@ -1,14 +1,28 @@
 defmodule BlogNewWeb.CommentLive.Index do
   use BlogNewWeb, :live_view
 
+  import Ecto.Query
+
   alias BlogNew.Blog
 
   @impl true
   def resource_module, do: BlogNew.Blog.Comment
 
+  # Enable automatic stream usage for index action
+  @impl true
+  def use_stream?(_socket), do: true
+
+  # Customize the query to preload associations
+  @impl true
+  def base_query(_resolution_context) do
+    super(_resolution_context)
+    |> preload([:user, :article])
+  end
+
   @impl true
   def mount(_params, _session, socket) do
-    {:ok, stream(socket, :comments, Blog.list_comments())}
+    # Resources will be automatically loaded by Permit into @loaded_resources stream
+    {:ok, socket}
   end
 
   @impl true
@@ -26,7 +40,7 @@ defmodule BlogNewWeb.CommentLive.Index do
     comment = Blog.get_comment!(id)
     {:ok, _} = Blog.delete_comment(comment)
 
-    {:noreply, stream_delete(socket, :comments, comment)}
+    {:noreply, stream_delete(socket, :loaded_resources, comment)}
   end
 
   @impl true
@@ -44,12 +58,12 @@ defmodule BlogNewWeb.CommentLive.Index do
 
       <.table
         id="comments"
-        rows={@streams.comments}
+        rows={@streams.loaded_resources}
         row_click={fn {_id, comment} -> JS.navigate(~p"/comments/#{comment}") end}
       >
-        <:col :let={{_id, comment}} label="Content"><%= String.slice(comment.content, 0..100) %></:col>
-        <:col :let={{_id, comment}} label="Article"><%= comment.article.name %></:col>
-        <:col :let={{_id, comment}} label="Author"><%= comment.user.email %></:col>
+        <:col :let={{_id, comment}} label="Content">{String.slice(comment.content, 0..100)}</:col>
+        <:col :let={{_id, comment}} label="Article">{comment.article.name}</:col>
+        <:col :let={{_id, comment}} label="Author">{comment.user.email}</:col>
         <:action :let={{_id, comment}}>
           <div class="sr-only">
             <.link navigate={~p"/comments/#{comment}"}>Show</.link>
@@ -69,4 +83,3 @@ defmodule BlogNewWeb.CommentLive.Index do
     """
   end
 end
-

@@ -1,10 +1,17 @@
 defmodule BlogNewWeb.ArticleLive.Show do
   use BlogNewWeb, :live_view
 
-  alias BlogNew.Blog
+  import Ecto.Query
 
   @impl true
   def resource_module, do: BlogNew.Blog.Article
+
+  # Customize the query to preload associations
+  @impl true
+  def base_query(resolution_context) do
+    super(resolution_context)
+    |> preload([:user, comments: :user])
+  end
 
   @impl true
   def mount(_params, _session, socket) do
@@ -12,13 +19,12 @@ defmodule BlogNewWeb.ArticleLive.Show do
   end
 
   @impl true
-  def handle_params(%{"id" => id}, _, socket) do
-    article = Blog.get_article!(id)
-
+  def handle_params(_params, _, socket) do
+    # Article is automatically loaded by Permit into @loaded_resource
     {:noreply,
      socket
      |> assign(:page_title, "Show Article")
-     |> assign(:article, article)}
+     |> assign(:article, socket.assigns.loaded_resource)}
   end
 
   @impl true
@@ -26,7 +32,7 @@ defmodule BlogNewWeb.ArticleLive.Show do
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope}>
       <.header>
-        Article <%= @article.id %>
+        Article {@article.id}
         <:subtitle>This is an article record from your database.</:subtitle>
         <:actions>
           <.link navigate={~p"/articles/#{@article}/edit"}>
@@ -36,9 +42,9 @@ defmodule BlogNewWeb.ArticleLive.Show do
       </.header>
 
       <.list>
-        <:item title="Name"><%= @article.name %></:item>
-        <:item title="Content"><%= @article.content %></:item>
-        <:item title="Author"><%= @article.user.email %></:item>
+        <:item title="Name">{@article.name}</:item>
+        <:item title="Content">{@article.content}</:item>
+        <:item title="Author">{@article.user.email}</:item>
       </.list>
 
       <div class="mt-8">
@@ -57,9 +63,12 @@ defmodule BlogNewWeb.ArticleLive.Show do
               <div class="flex justify-between items-start">
                 <div>
                   <p class="text-sm text-gray-600">
-                    By <%= comment.user.email %> on <%= Calendar.strftime(comment.inserted_at, "%B %d, %Y at %I:%M %p") %>
+                    By {comment.user.email} on {Calendar.strftime(
+                      comment.inserted_at,
+                      "%B %d, %Y at %I:%M %p"
+                    )}
                   </p>
-                  <p class="mt-2"><%= comment.content %></p>
+                  <p class="mt-2">{comment.content}</p>
                 </div>
                 <.link navigate={~p"/comments/#{comment}"} class="text-blue-600 hover:text-blue-800">
                   View
@@ -79,4 +88,3 @@ defmodule BlogNewWeb.ArticleLive.Show do
     """
   end
 end
-
