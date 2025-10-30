@@ -8,6 +8,14 @@ defmodule BlogNewWeb.CommentLive.Edit do
   @impl true
   def resource_module, do: BlogNew.Blog.Comment
 
+  # Override the default event_mapping to map "save" to :update for edit forms
+  @impl true
+  def event_mapping do
+    %{
+      "save" => :update
+    }
+  end
+
   # Customize the query to preload associations
   @impl true
   def base_query(resolution_context) do

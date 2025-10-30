@@ -66,4 +66,3 @@ defmodule BlogNewWeb.ArticleLive.New do
     """
   end
 end
-

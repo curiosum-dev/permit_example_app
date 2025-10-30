@@ -72,7 +72,19 @@ defmodule BlogNewWeb do
         end
       end
 
-      defoverridable fetch_subject: 2
+      # Shared event_mapping for common LiveView events
+      # Maps event names to the actions they should be authorized against
+      @impl true
+      def event_mapping do
+        %{
+          # For "new" forms creating resources
+          "save" => :create,
+          # For delete buttons/links
+          "delete" => :delete
+        }
+      end
+
+      defoverridable fetch_subject: 2, event_mapping: 0
 
       unquote(html_helpers())
     end

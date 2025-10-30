@@ -14,9 +14,12 @@ defmodule BlogNewWeb.CommentLive.Index do
 
   # Customize the query to preload associations
   @impl true
-  def base_query(_resolution_context) do
-    super(_resolution_context)
-    |> preload([:user, :article])
+  def base_query(resolution_context) do
+    # Call the default implementation first (handles ID filtering for events)
+    query = super(resolution_context)
+
+    # Then add our preloads
+    from(q in query, preload: [:user, :article])
   end
 
   @impl true
