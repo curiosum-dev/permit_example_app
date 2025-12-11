@@ -12,7 +12,10 @@ defmodule BlogNew.Permissions do
     |> read(Article)
     |> read(Comment)
     # All actions on articles owned by user
-    |> all(Article, user_id: user_id)
+    |> read(Article, user_id: user_id)
+    |> create(Article, user_id: user_id)
+    |> update(Article, user_id: user_id)
+    |> delete(Article, user_id: user_id)
     # Create any comment
     |> create(Comment)
     # Update comments owned by user

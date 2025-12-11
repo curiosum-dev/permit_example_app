@@ -40,6 +40,10 @@ defmodule BlogNewWeb do
     quote do
       use Phoenix.Controller, formats: [:html, :json]
 
+      # Shared Permit configuration for controllers
+      use Permit.Phoenix.Controller,
+        authorization_module: BlogNew.Authorization
+
       use Gettext, backend: BlogNewWeb.Gettext
 
       import Plug.Conn
@@ -55,36 +59,6 @@ defmodule BlogNewWeb do
       # Shared Permit configuration
       use Permit.Phoenix.LiveView,
         authorization_module: BlogNew.Authorization
-
-      # Shared fetch_subject implementation
-      @impl true
-      def fetch_subject(_socket, session) do
-        # The session should contain the user_token from UserAuth
-        case session["user_token"] do
-          nil ->
-            nil
-
-          token ->
-            case BlogNew.Accounts.get_user_by_session_token(token) do
-              {user, _token_inserted_at} -> user
-              nil -> nil
-            end
-        end
-      end
-
-      # Shared event_mapping for common LiveView events
-      # Maps event names to the actions they should be authorized against
-      @impl true
-      def event_mapping do
-        %{
-          # For "new" forms creating resources
-          "save" => :create,
-          # For delete buttons/links
-          "delete" => :delete
-        }
-      end
-
-      defoverridable fetch_subject: 2, event_mapping: 0
 
       unquote(html_helpers())
     end

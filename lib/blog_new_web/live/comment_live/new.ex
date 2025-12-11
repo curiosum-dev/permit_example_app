@@ -26,6 +26,7 @@ defmodule BlogNewWeb.CommentLive.New do
   end
 
   @impl true
+  @permit_action :create
   def handle_event("validate", %{"comment" => comment_params}, socket) do
     changeset =
       %Comment{}
@@ -35,6 +36,7 @@ defmodule BlogNewWeb.CommentLive.New do
     {:noreply, assign(socket, :form, to_form(changeset))}
   end
 
+  @permit_action :create
   def handle_event("save", %{"comment" => comment_params}, socket) do
     comment_params = Map.put(comment_params, "user_id", socket.assigns.current_scope.user.id)
 

@@ -1,0 +1,27 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <.header>
+    Listing Articles (Plug Controller)
+    <:actions>
+      <.button href={~p"/plug/articles/new"}>
+        <.icon name="hero-plus" /> New Article
+      </.button>
+    </:actions>
+  </.header>
+
+  <.table id="articles" rows={@articles}>
+    <:col :let={article} label="Name">{article.name}</:col>
+    <:col :let={article} label="Content">{article.content}</:col>
+    <:col :let={article} label="Author">{article.user.email}</:col>
+    <:action :let={article}>
+      <div class="sr-only">
+        <.link href={~p"/plug/articles/#{article}"}>Show</.link>
+      </div>
+      <.link href={~p"/plug/articles/#{article}/edit"}>Edit</.link>
+    </:action>
+    <:action :let={article}>
+      <.link href={~p"/plug/articles/#{article}"} method="delete" data-confirm="Are you sure?">
+        Delete
+      </.link>
+    </:action>
+  </.table>
+</Layouts.app>

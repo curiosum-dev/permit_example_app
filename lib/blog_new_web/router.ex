@@ -58,13 +58,13 @@ defmodule BlogNewWeb.Router do
       live "/users/settings", UserLive.Settings, :edit
       live "/users/settings/confirm-email/:token", UserLive.Settings, :confirm_email
 
-      # Article routes
+      # Article routes (LiveView)
       live "/articles", ArticleLive.Index, :index
       live "/articles/new", ArticleLive.New, :new
       live "/articles/:id", ArticleLive.Show, :show
       live "/articles/:id/edit", ArticleLive.Edit, :edit
 
-      # Comment routes
+      # Comment routes (LiveView)
       live "/comments", CommentLive.Index, :index
       live "/comments/new", CommentLive.New, :new
       live "/comments/:id", CommentLive.Show, :show
@@ -72,6 +72,16 @@ defmodule BlogNewWeb.Router do
     end
 
     post "/users/update-password", UserSessionController, :update_password
+  end
+
+  # Plug-based controllers with Permit.Phoenix.Controller integration
+  scope "/plug", BlogNewWeb do
+    pipe_through [:browser, :require_authenticated_user]
+
+    # Article routes (Plug controllers)
+    resources "/articles", ArticleController
+    # Comment routes (Plug controllers)
+    resources "/comments", CommentController
   end
 
   scope "/", BlogNewWeb do

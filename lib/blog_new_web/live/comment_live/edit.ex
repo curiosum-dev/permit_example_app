@@ -8,14 +8,6 @@ defmodule BlogNewWeb.CommentLive.Edit do
   @impl true
   def resource_module, do: BlogNew.Blog.Comment
 
-  # Override the default event_mapping to map "save" to :update for edit forms
-  @impl true
-  def event_mapping do
-    %{
-      "save" => :update
-    }
-  end
-
   # Customize the query to preload associations
   @impl true
   def base_query(resolution_context) do
@@ -45,6 +37,7 @@ defmodule BlogNewWeb.CommentLive.Edit do
   end
 
   @impl true
+  @permit_action :update
   def handle_event("validate", %{"comment" => comment_params}, socket) do
     changeset =
       socket.assigns.comment
@@ -54,13 +47,17 @@ defmodule BlogNewWeb.CommentLive.Edit do
     {:noreply, assign(socket, :form, to_form(changeset))}
   end
 
+  @permit_action :update
   def handle_event("save", %{"comment" => comment_params}, socket) do
-    case Blog.update_comment(socket.assigns.comment, comment_params) do
-      {:ok, comment} ->
+    # Comment is automatically loaded and authorized by Permit into @loaded_resource
+    comment = socket.assigns.loaded_resource
+
+    case Blog.update_comment(comment, comment_params) do
+      {:ok, updated_comment} ->
         {:noreply,
          socket
          |> put_flash(:info, "Comment updated successfully")
-         |> push_navigate(to: ~p"/comments/#{comment}")}
+         |> push_navigate(to: ~p"/comments/#{updated_comment}")}
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply, assign(socket, :form, to_form(changeset))}

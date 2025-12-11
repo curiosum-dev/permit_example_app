@@ -3,8 +3,6 @@ defmodule BlogNewWeb.CommentLive.Show do
 
   import Ecto.Query
 
-  alias BlogNew.Blog
-
   @impl true
   def resource_module, do: BlogNew.Blog.Comment
 

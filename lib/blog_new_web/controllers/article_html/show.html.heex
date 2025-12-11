@@ -1,0 +1,20 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <.header>
+    Article {@article.id}
+    <:subtitle>This is a article record from your database.</:subtitle>
+    <:actions>
+      <.button href={~p"/plug/articles"}>
+        <.icon name="hero-arrow-left" />
+      </.button>
+      <.button variant="primary" href={~p"/plug/articles/#{@article}/edit?return_to=show"}>
+        <.icon name="hero-pencil-square" /> Edit article
+      </.button>
+    </:actions>
+  </.header>
+
+  <.list>
+    <:item title="Name">{@article.name}</:item>
+    <:item title="Content">{@article.content}</:item>
+    <:item title="Author">{@article.user.email}</:item>
+  </.list>
+</Layouts.app>

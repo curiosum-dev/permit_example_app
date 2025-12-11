@@ -1,0 +1,8 @@
+<.form :let={f} for={@changeset} action={@action}>
+  <.input field={f[:article_id]} type="select" label="Article" options={@article_options} prompt="Select an article" />
+  <.input field={f[:content]} type="textarea" label="Content" />
+  <footer>
+    <.button variant="primary">Save Comment</.button>
+    <.button :if={@return_to} href={@return_to}>Cancel</.button>
+  </footer>
+</.form>

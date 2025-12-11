@@ -62,9 +62,20 @@
     <p class="mt-4 leading-7 text-base-content/70">
       Read and share articles with the community. Start by exploring our collection of articles.
     </p>
-    <div class="mt-6">
+    <div class="mt-6 flex flex-col sm:flex-row gap-4">
       <.link navigate={~p"/articles"} class="btn btn-primary btn-lg">
-        View Articles →
+        View Articles (LiveView) →
+      </.link>
+      <.link href={~p"/plug/articles"} class="btn btn-secondary btn-lg">
+        View Articles (Plug) →
+      </.link>
+    </div>
+    <div class="mt-4 flex flex-col sm:flex-row gap-4">
+      <.link navigate={~p"/comments"} class="btn btn-primary btn-lg">
+        View Comments (LiveView) →
+      </.link>
+      <.link href={~p"/plug/comments"} class="btn btn-secondary btn-lg">
+        View Comments (Plug) →
       </.link>
     </div>
     <div class="flex">

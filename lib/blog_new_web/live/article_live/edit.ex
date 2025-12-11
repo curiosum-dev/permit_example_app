@@ -8,14 +8,6 @@ defmodule BlogNewWeb.ArticleLive.Edit do
   @impl true
   def resource_module, do: BlogNew.Blog.Article
 
-  # Override the default event_mapping to map "save" to :update for edit forms
-  @impl true
-  def event_mapping do
-    %{
-      "save" => :update
-    }
-  end
-
   # Customize the query to preload associations
   @impl true
   def base_query(resolution_context) do
@@ -43,6 +35,7 @@ defmodule BlogNewWeb.ArticleLive.Edit do
   end
 
   @impl true
+  @permit_action :foo
   def handle_event("validate", %{"article" => article_params}, socket) do
     changeset =
       socket.assigns.article
@@ -52,13 +45,18 @@ defmodule BlogNewWeb.ArticleLive.Edit do
     {:noreply, assign(socket, :form, to_form(changeset))}
   end
 
-  def handle_event("save", %{"article" => article_params}, socket) do
-    case Blog.update_article(socket.assigns.article, article_params) do
-      {:ok, article} ->
+  @permit_action :update
+  def handle_event("save", %{"article" => article_params} = _params, socket) do
+    IO.inspect("Inside handle_event/3 for save")
+
+    article = socket.assigns.loaded_resource
+
+    case Blog.update_article(article, article_params) do
+      {:ok, updated_article} ->
         {:noreply,
          socket
          |> put_flash(:info, "Article updated successfully")
-         |> push_navigate(to: ~p"/articles/#{article}")}
+         |> push_navigate(to: ~p"/articles/#{updated_article}")}
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply, assign(socket, :form, to_form(changeset))}

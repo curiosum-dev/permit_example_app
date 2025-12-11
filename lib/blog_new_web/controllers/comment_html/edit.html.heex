@@ -1,0 +1,8 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <.header>
+    Edit Comment {@comment.id}
+    <:subtitle>Use this form to manage comment records in your database.</:subtitle>
+  </.header>
+
+  <.comment_form changeset={@changeset} action={~p"/plug/comments/#{@comment}"} return_to={~p"/plug/comments"} />
+</Layouts.app>

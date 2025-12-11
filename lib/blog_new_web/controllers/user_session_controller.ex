@@ -4,6 +4,10 @@ defmodule BlogNewWeb.UserSessionController do
   alias BlogNew.Accounts
   alias BlogNewWeb.UserAuth
 
+  # UserSessionController handles authentication and doesn't need Permit authorization
+  @impl Permit.Phoenix.Controller
+  def except, do: [:create, :delete]
+
   def create(conn, %{"_action" => "confirmed"} = params) do
     create(conn, params, "User confirmed successfully.")
   end

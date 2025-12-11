@@ -23,6 +23,7 @@ defmodule BlogNewWeb.ArticleLive.New do
     {:noreply, assign(socket, :form, to_form(changeset))}
   end
 
+  @permit_action :create
   def handle_event("save", %{"article" => article_params}, socket) do
     article_params = Map.put(article_params, "user_id", socket.assigns.current_scope.user.id)
 

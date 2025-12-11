@@ -1,0 +1,8 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <.header>
+    Edit Article {@article.id}
+    <:subtitle>Use this form to manage article records in your database.</:subtitle>
+  </.header>
+
+  <.article_form changeset={@changeset} action={~p"/plug/articles/#{@article}"} return_to={~p"/plug/articles"} />
+</Layouts.app>

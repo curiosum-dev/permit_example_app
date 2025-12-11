@@ -67,6 +67,7 @@ defmodule BlogNew.MixProject do
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
       {:bandit, "~> 1.5"},
+      {:permit, path: "../permit", override: true},
       {:permit_phoenix, path: "../permit_phoenix", override: true},
       {:permit_ecto, path: "../permit_ecto", override: true}
     ]

@@ -1,0 +1,20 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <.header>
+    Comment {@comment.id}
+    <:subtitle>This is a comment record from your database.</:subtitle>
+    <:actions>
+      <.button href={~p"/plug/comments"}>
+        <.icon name="hero-arrow-left" />
+      </.button>
+      <.button variant="primary" href={~p"/plug/comments/#{@comment}/edit?return_to=show"}>
+        <.icon name="hero-pencil-square" /> Edit comment
+      </.button>
+    </:actions>
+  </.header>
+
+  <.list>
+    <:item title="Content">{@comment.content}</:item>
+    <:item title="Article">{@comment.article.name}</:item>
+    <:item title="Author">{@comment.user.email}</:item>
+  </.list>
+</Layouts.app>

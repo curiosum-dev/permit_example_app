@@ -39,8 +39,9 @@ defmodule BlogNewWeb.CommentLive.Index do
   end
 
   @impl true
-  def handle_event("delete", %{"id" => id}, socket) do
-    comment = Blog.get_comment!(id)
+  def handle_event("delete", _params, socket) do
+    # Comment is automatically loaded and authorized by Permit into @loaded_resource
+    comment = socket.assigns.loaded_resource
     {:ok, _} = Blog.delete_comment(comment)
 
     {:noreply, stream_delete(socket, :loaded_resources, comment)}
